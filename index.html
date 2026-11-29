@@ -345,6 +345,8 @@ function renderResults(){
 
 render();
 
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+
 if (HAS_API) {
   let timer = setTimeout(() => { loadNote = '結果の読み込みに時間がかかっています。'; if (screen !== 'q') render(); }, 10000);
   api('GET').then(list => { clearTimeout(timer); responses = list; mode = 'shared'; loadNote = ''; if (screen !== 'q') render(); })
