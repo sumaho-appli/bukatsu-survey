@@ -94,6 +94,10 @@ const QUESTIONS = [
 ];
 
 let screen = 'home', step = 0, answers = {}, myAnswers = null, warnTimer = null;
+// 結果を見せ始める回答数（URLの末尾に ?preview を付けると、件数に関係なく見られる）
+const MIN_SHOW = 20;
+const PREVIEW = /[?&]preview/.test(location.search);
+const locked = () => mode === 'shared' && !PREVIEW && all().length < MIN_SHOW;
 let mode = 'loading', responses = [], localResponses = [], loadNote = '';
 // 回答の保存先（Apps Script のウェブアプリURL。末尾が /exec）
 const API_URL = 'https://script.google.com/macros/s/AKfycbySAotFlIfR2Ax6hRdXeW9x4jCSLGWlCNZPAS_5EbaUO3478OfCrgYk5xj_7AWFatyzow/exec';
@@ -164,7 +168,7 @@ function renderHome(){
         ${myAnswers ? '<p class="muted"><b>このスマホからは回答済みです。</b>答え直すと、前の回答が置き換わります。</p>' : ''}
       </div>
       <div class="stats">
-        <div class="stat"><b>${mode==='loading'?'…':n}</b><span class="muted">これまでの回答</span></div>
+        <div class="stat"><b>${mode==='loading'?'…':n}</b><span class="muted">これまでの回答${mode!=='loading' && locked() ? `<br>あと${MIN_SHOW-n}件で、みんなの結果が見られます` : ''}</span></div>
       </div>
       ${modeBanner()}
     </main>
@@ -280,7 +284,9 @@ function renderDone(){
     <main class="done">
       <div class="big">✓</div>
       <h1>ご協力ありがとうございました</h1>
-      <p class="muted">ほかの家庭がどう答えたか、見てみましょう。<br>あなたの回答には「あなた」の印がつきます。</p>
+      ${locked()
+        ? `<p class="muted">いま<b>${all().length}件</b>の回答が集まっています。<br>${MIN_SHOW}件集まると、みんなの結果が見られます。<br>またこのページから見に来てください。</p>`
+        : `<p class="muted">ほかの家庭がどう答えたか、見てみましょう。<br>あなたの回答には「あなた」の印がつきます。<br>回答が集まるほど、結果は変わっていきます。</p>`}
     </main>
     <footer>
       <button class="btn ghost" onclick="go('home')">はじめに戻る</button>
@@ -291,7 +297,14 @@ function renderDone(){
 function renderResults(){
   const pool = all(), n = pool.length;
   let cards = '';
-  if (!n) {
+  if (locked()) {
+    cards = `<div class="rcard" style="text-align:center;padding:22px 16px">
+      <h3 style="font-size:17px">みんなの結果は、回答が${MIN_SHOW}件集まると見られます</h3>
+      <div class="prog" style="height:12px;margin:14px 0 8px"><i style="width:${Math.min(100, n / MIN_SHOW * 100)}%"></i></div>
+      <p class="muted">いま <b>${n}件</b> ／ あと ${MIN_SHOW - n}件</p>
+      <p class="muted">少ない回答で見ると偏りが大きいため、ある程度集まってから公開します。またこのページから見に来てください。</p>
+    </div>`;
+  } else if (!n) {
     cards = `<div class="rcard"><p class="muted">${mode==='loading'?'読み込み中です…':'まだ回答がありません。最初の回答をどうぞ。'}</p></div>`;
   } else {
     let lastKid = null;
