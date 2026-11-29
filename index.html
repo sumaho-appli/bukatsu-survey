@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部活動アンケート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+  :root{
+    --bg:#FFF8EE; --card:#ffffff; --ink:#3a3226; --sub:#7a6d5c; --line:#eadfcd;
+    --acc:#e8833a; --acc-soft:#fff0e2; --acc-ink:#b85d1c; --green:#3f9c6d; --bar:#f3e8d8;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:'Zen Maru Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-weight:500;-webkit-tap-highlight-color:transparent}
+  #app{height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+  header{padding:14px 18px 8px}
+  .brand{font-size:12px;color:var(--sub);letter-spacing:.05em}
+  .prog{height:8px;background:var(--bar);border-radius:99px;margin-top:8px;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+  main{flex:1;overflow:auto;padding:6px 18px 12px}
+  footer{padding:10px 18px 16px;display:flex;gap:10px}
+  h1{font-size:24px;line-height:1.4;margin:18px 0 10px}
+  h2{font-size:19px;line-height:1.5;margin:6px 0 4px}
+  p{line-height:1.75;margin:8px 0}
+  .muted{color:var(--sub);font-size:13px}
+  .qno{font-size:13px;color:var(--acc-ink);font-weight:700}
+  .note{font-size:13px;color:var(--sub);margin-bottom:6px;transition:color .2s}
+  .note.warn{color:#c0392b}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);margin:7px 0;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;transition:all .15s}
+  .opt .mk{flex:none;width:20px;height:20px;border:2px solid #cdbfa8;border-radius:50%;display:grid;place-items:center}
+  .opt.multi .mk{border-radius:6px}
+  .opt.on{border-color:var(--acc);background:var(--acc-soft)}
+  .opt.on .mk{border-color:var(--acc);background:var(--acc)}
+  .opt.on .mk::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .opt.dim{opacity:.45}
+  input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  textarea{min-height:140px;resize:vertical}
+  .btn{flex:1;font:inherit;font-weight:700;font-size:16px;padding:14px;border-radius:14px;border:2px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--acc-ink)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.small{flex:none;font-size:13px;padding:8px 12px;border-radius:10px}
+  .hero{background:var(--card);border-radius:20px;padding:18px;margin-top:8px;border:2px solid var(--line)}
+  .pill{display:inline-block;background:var(--acc-soft);color:var(--acc-ink);font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700}
+  .stats{display:flex;gap:10px;margin-top:14px}
+  .stat{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:26px;color:var(--acc-ink)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .rcard{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+  .rcard h3{font-size:15px;margin:0 0 8px;line-height:1.5}
+  .row{margin:7px 0}
+  .row .lb{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+  .row .lb > span:last-child{color:var(--sub);white-space:nowrap}
+  .track{height:10px;background:var(--bar);border-radius:99px;overflow:hidden;margin-top:3px}
+  .track i{display:block;height:100%;background:#e9b98f;border-radius:99px}
+  .row.top .track i{background:var(--acc)}
+  .you{font-size:11px;background:var(--green);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+  .rank{display:inline-block;width:20px;color:var(--acc-ink);font-weight:700}
+  .done{text-align:center;padding-top:40px}
+  .done .big{font-size:56px;line-height:1;color:var(--green)}
+  .banner{font-size:12px;background:#fff3cd;border-radius:10px;padding:8px 10px;margin:8px 0;color:#6b5a1e}
+  .cmt{border-top:1px dashed var(--line);padding:8px 0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+  .owner{border-style:dashed}
+  .kid{display:inline-block;background:#e4f4ea;color:#2f7a53;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:6px}
+  .kidintro{background:#e4f4ea;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;color:#2f5a43}
+  .sec{font-size:14px;font-weight:700;margin:18px 0 2px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const QUESTIONS = [
+  {id:'aware', t:'部活動が令和9年8月で終了することを知っていますか？', type:'single', opts:['よく知っている','少し知っている','あまり知らない','初めて聞いた']},
+  {id:'expect', t:'中学校での部活動や地域クラブに期待することは？', type:'multi', max:3, rank:true, opts:['技術の上達','体力・健康づくり','仲間づくり','礼儀・協調性','大会での活躍','楽しめる居場所','進路に役立つ','その他']},
+  {id:'days', t:'活動は週何日がよいですか？', type:'single', opts:['週1日','週2日','週3日','週4日以上','子どもに任せる']},
+  {id:'when', t:'活動はいつがよいですか？', type:'single', opts:['平日中心','休日中心','平日と休日の両方','こだわらない']},
+  {id:'cost', t:'費用（月額）はいくらまでなら負担できますか？', type:'single', opts:['無料が望ましい','〜1,000円','〜3,000円','〜5,000円','5,000円を超えてもよい']},
+  {id:'ride', t:'活動場所が学校以外になった場合、送迎できますか？', type:'single', opts:['毎回できる','ときどきできる','ほぼ難しい','まだわからない']},
+  {id:'area', t:'活動場所は、どのくらいの範囲なら通えますか？', type:'single', opts:['校区内（徒歩・自転車）','宗像市内','近隣の市町まで','場所は問わない']},
+  {id:'place', t:'どんな場所で活動できるとよいですか？', type:'multi', rank:true, exclusive:'通える範囲ならどこでもよい', note:'当てはまるものをすべて選んでください', opts:['中学校','小学校','地域のコミュニティ・センター','市の体育館など公共の施設','民間の施設','オンライン','通える範囲ならどこでもよい','その他']},
+  {id:'worry', t:'部活動の終了について、不安なことは？', type:'multi', max:3, rank:true, opts:['費用負担','送迎・移動','指導者の質','安全・けがへの対応','勉強との両立','やりたい種目がなくなる','情報が少ない','その他']},
+  {id:'coach', t:'指導者に特に求めることは？', type:'multi', max:2, rank:true, opts:['専門的な技術指導','安全管理・けがへの対応','子どもへの接し方・人柄','勝つための指導','勉強や家庭との両立への配慮']},
+  {id:'help', t:'あなた自身が関われそうなことは？', type:'multi', exclusive:'今は関われない', rank:true, note:'当てはまるものをすべて選んでください', opts:['指導','送迎の当番','運営・会計の手伝い','活動の見守り','今は関われない']},
+  {id:'want', t:'あったらいいと思う活動は？', type:'multi', rank:true, other:'その他', note:'当てはまるものをすべて選んでください', opts:['eスポーツ','ダンス','創作・メディア（動画・新聞など）','プログラミング','音楽','料理・お菓子づくり','自然・生き物・農業','ボランティア・地域活動','その他']},
+  {id:'info', t:'部活動終了後の活動について、どんな形で情報がほしいですか？', type:'multi', rank:true, note:'当てはまるものをすべて選んでください', opts:['学校からの配信メール','プリント','説明会','ホームページ・SNS']},
+  {id:'k_time', kid:true, t:'学校のない日や放課後、何をしている時間が長いですか？', type:'multi', max:3, rank:true, opts:['ゲーム','YouTubeなどの動画','SNS・友だちとのメッセージ','勉強・宿題','習い事','外遊び・運動','読書・マンガ','絵や工作、ものづくり','家の手伝い','家でのんびり','その他']},
+  {id:'k_plan', kid:true, t:'中学校で入りたい部活動・地域クラブは決まっていますか？', type:'single', detail:{when:['決まっている','いくつかで迷っている'], key:'k_plan_name', placeholder:'部活動・クラブの名前（書かなくてもOK）'}, opts:['決まっている','いくつかで迷っている','まだ考えていない','入らないつもり']},
+  {id:'k_value', kid:true, t:'活動を選ぶとき、何を大事にしたいですか？', type:'multi', max:3, rank:true, opts:['友だちと一緒','楽しく活動できる','うまくなりたい・強くなりたい','大会やコンクールに出たい','新しいことに挑戦したい','自分のペースでできる','活動日が少なめ','家から近い','その他']},
+  {id:'k_noclub', kid:true, rt:'部活がない場合の過ごし方', t:'もし部活動や地域クラブに入らなかったら、放課後や休日はどう過ごすと思いますか？', type:'multi', rank:true, note:'いくつでも選べます', opts:['ゲーム','動画を見る','SNS','勉強・塾','今の習い事を続ける・増やす','友だちと遊ぶ','家でのんびり','家の手伝い','わからない','その他']},
+  {id:'comment', t:'ご意見・ご要望があればどうぞ', type:'text', optional:true, note:'任意です。結果画面には表示されません'}
+];
+
+let screen = 'home', step = 0, answers = {}, myAnswers = null, warnTimer = null;
+let mode = 'loading', responses = [], localResponses = [], loadNote = '';
+// 回答の保存先（Apps Script のウェブアプリURL。末尾が /exec）
+const API_URL = 'https://script.google.com/macros/s/AKfycbysEaZww2RRwO3YKel6tLmvv3jLMYJTiXoqk5X17G_doKkHWKNz37qF12_Z7ZQHrHhM/exec';
+const HAS_API = /^https:\/\/script\.google\.com\//.test(API_URL);
+async function api(method, body){
+  const opt = method === 'POST' ? { method: 'POST', body: JSON.stringify(body) } : {};
+  const res = await fetch(API_URL + (method === 'GET' ? '?action=results&t=' + Date.now() : ''), opt);
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || '保存先でエラーが起きました');
+  return j.results || [];
+}
+const LS = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+let rid = LS.get('bukatsu6_rid');
+if (!rid) { rid = (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,10)); LS.set('bukatsu6_rid', rid); }
+try { myAnswers = JSON.parse(LS.get('bukatsu6_my') || 'null'); } catch(e){ myAnswers = null; }
+
+const $app = document.getElementById('app');
+// スマホで文字が小さく表示されるときの対策：
+// 画面幅の指定が効かず、パソコン用の幅（約980px）で表示されている場合は、スマホの幅に合わせて拡大する
+function fitPhone(){
+  const sw = screen.width || 0, iw = window.innerWidth || 0;
+  let z = 1;
+  if (sw && sw < 700 && iw > sw * 1.25) z = iw / sw;
+  $app.style.zoom = z === 1 ? '' : String(z);
+  $app.style.height = z === 1 ? '' : (window.innerHeight / z) + 'px';
+}
+fitPhone();
+window.addEventListener('resize', fitPhone);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr = v => Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]);
+const all = () => mode === 'shared' ? responses : localResponses;
+
+const shown = q => !q.cond || q.cond(answers);
+const visibleQs = () => QUESTIONS.filter(shown);
+function moveStep(dir){ let i = step + dir; while (i >= 0 && i < QUESTIONS.length && !shown(QUESTIONS[i])) i += dir; return i; }
+function isLast(){ return moveStep(1) >= QUESTIONS.length; }
+
+function valid(q){
+  const v = answers[q.id];
+  if (q.optional) return true;
+  if (q.type === 'single') return !!v;
+  if (q.type === 'multi') {
+    if (!arr(v).length) return false;
+    if (q.other && arr(v).includes(q.other) && !(answers[q.id+'_other']||'').trim()) return false;
+    return true;
+  }
+  return true;
+}
+
+function render(){
+  if (screen === 'home') return renderHome();
+  if (screen === 'q') return renderQ();
+  if (screen === 'done') return renderDone();
+  if (screen === 'results') return renderResults();
+}
+
+function renderHome(){
+  const n = all().length;
+  $app.innerHTML = `
+    <header><div class="brand">部活動アンケート</div></header>
+    <main>
+      <div class="hero">
+        <span class="pill">6年生の保護者とお子さんへ ・ 約4分</span>
+        <h1>中学校からの放課後、<br>どう過ごしたい？</h1>
+        <p>部活動は令和9年8月で終了します。中学校に進むお子さんの、これからの放課後や休日の過ごし方について、考えを聞かせてください。</p>
+        <p><b>お子さんと一緒に答えてください。</b>後半に、お子さんに聞いてほしい「子どもと一緒に答える」コーナーがあります。</p>
+        <p class="muted">答えるとすぐ、ほかの家庭の考えが見られます。お名前は記録しません。</p>
+        ${myAnswers ? '<p class="muted"><b>このスマホからは回答済みです。</b>答え直すと、前の回答が置き換わります。</p>' : ''}
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${mode==='loading'?'…':n}</b><span class="muted">これまでの回答</span></div>
+      </div>
+      ${modeBanner()}
+    </main>
+    <footer>
+      <button class="btn ghost" onclick="go('results')">結果を見る</button>
+      <button class="btn" onclick="start()">${myAnswers ? '回答を直す' : '答えてみる'}</button>
+    </footer>`;
+}
+
+function modeBanner(){
+  if (mode === 'local') return `<div class="banner">プレビュー表示中：回答はこの画面の中だけで集計されます（保存されません）。</div>`;
+  if (loadNote) return `<div class="banner">${esc(loadNote)}</div>`;
+  return '';
+}
+
+function renderQ(){
+  const q = QUESTIONS[step], vis = visibleQs(), total = vis.length, pos = vis.indexOf(q), v = answers[q.id];
+  const sel = arr(v);
+  const note = q.note || (q.max ? `${q.max}つまで選べます` : (q.type==='single' ? '1つ選んでください' : ''));
+  let body = '';
+  if (q.type === 'text') {
+    body = `<textarea id="ta" placeholder="自由にお書きください" oninput="answers['${q.id}']=this.value">${esc(v||'')}</textarea>`;
+  } else {
+    body = q.opts.map((o,i) => {
+      const on = sel.includes(o);
+      const dim = q.max && !on && sel.length >= q.max;
+      return `<button class="opt ${q.type==='multi'?'multi':''} ${on?'on':''} ${dim?'dim':''}" onclick="pick(${i})"><span class="mk"></span><span>${esc(o)}</span></button>`;
+    }).join('');
+    if (q.detail && q.detail.when.includes(v)) {
+      body += `<input type="text" id="det" placeholder="${esc(q.detail.placeholder)}" value="${esc(answers[q.detail.key]||'')}" oninput="answers['${q.detail.key}']=this.value">`;
+    }
+    if (q.other && sel.includes(q.other)) {
+      body += `<input type="text" id="oth" placeholder="その他の内容" value="${esc(answers[q.id+'_other']||'')}" oninput="answers['${q.id}_other']=this.value;syncNext()">`;
+    }
+  }
+  $app.innerHTML = `
+    <header>
+      <div class="brand">部活動アンケート</div>
+      <div class="prog"><i style="width:${pos/total*100}%"></i></div>
+    </header>
+    <main>
+      ${q.kid ? `<div class="kid">子どもと一緒に答える</div>` : ''}
+      <div class="qno">Q${pos+1} / ${total}</div>
+      ${q.kid && vis.find(x => x.kid) === q ? `<div class="kidintro">ここからは、お子さんに聞きながら答えてください。</div>` : ''}
+      <h2>${esc(q.t)}</h2>
+      <div class="note" id="note">${esc(note)}</div>
+      ${body}
+    </main>
+    <footer>
+      <button class="btn ghost" onclick="back()">${step===0?'やめる':'戻る'}</button>
+      <button class="btn" id="next" onclick="next()" ${valid(q)?'':'disabled'}>${isLast()?'送信する':'次へ'}</button>
+    </footer>`;
+}
+
+function syncNext(){ const b = document.getElementById('next'); if (b) b.disabled = !valid(QUESTIONS[step]); }
+
+function pick(i){
+  const q = QUESTIONS[step], o = q.opts[i];
+  if (q.type === 'single') { answers[q.id] = o;
+    if (q.detail && !q.detail.when.includes(o)) delete answers[q.detail.key];
+    renderQ();
+    if (q.detail && q.detail.when.includes(o)) { document.getElementById('det')?.focus(); return; }
+    if (!isLast()) setTimeout(()=>{ if(screen==='q' && QUESTIONS[step]===q) next(); }, 260); return; }
+  let sel = arr(answers[q.id]).slice();
+  if (sel.includes(o)) sel = sel.filter(x => x !== o);
+  else {
+    if (q.exclusive) sel = (o === q.exclusive) ? [] : sel.filter(x => x !== q.exclusive);
+    if (q.max && sel.length >= q.max) { warn(`${q.max}つまでです。ほかを外してから選んでください`); return; }
+    sel.push(o);
+  }
+  answers[q.id] = sel;
+  const keepScroll = document.querySelector('main').scrollTop;
+  renderQ();
+  document.querySelector('main').scrollTop = keepScroll;
+  if (q.other && o === q.other && sel.includes(o)) document.getElementById('oth')?.focus();
+}
+
+function warn(msg){
+  const n = document.getElementById('note'); if (!n) return;
+  n.textContent = msg; n.classList.add('warn');
+  clearTimeout(warnTimer);
+  warnTimer = setTimeout(()=>{ n.classList.remove('warn'); const q=QUESTIONS[step]; n.textContent = q.note || (q.max?`${q.max}つまで選べます`:''); }, 1800);
+}
+
+function start(){ answers = myAnswers ? JSON.parse(JSON.stringify(myAnswers)) : {}; step = 0; screen = 'q'; render(); }
+function back(){ const p = moveStep(-1); if (p < 0) { screen = 'home'; } else step = p; render(); }
+function go(s){ screen = s; render(); }
+
+function saveMine(rec){ myAnswers = rec; LS.set('bukatsu6_my', JSON.stringify(rec)); }
+
+async function next(){
+  const q = QUESTIONS[step];
+  if (!valid(q)) return;
+  if (!isLast()) { step = moveStep(1); render(); return; }
+  if (window._sending) return; window._sending = true;
+  const btn = document.getElementById('next'); if (btn) { btn.disabled = true; btn.textContent = '送信中…'; }
+  QUESTIONS.forEach(x => { if (!shown(x)) delete answers[x.id]; });
+  const rec = JSON.parse(JSON.stringify(answers));
+  if (HAS_API) {
+    api('POST', { rid, answers: rec })
+      .then(list => { window._sending = false; responses = list; mode = 'shared'; loadNote = ''; saveMine(rec); screen = 'done'; render(); })
+      .catch(err => { window._sending = false; if (btn) { btn.disabled = false; btn.textContent = '送信する'; } const n = document.getElementById('note'); if (n) { clearTimeout(warnTimer); n.classList.add('warn'); n.textContent = '送信できませんでした。電波のよい所でもう一度お試しください（' + (err && err.message || '') + '）'; } });
+    return;
+  }
+  localResponses = localResponses.filter(r => !r.mine); localResponses.push({ a: rec, mine: true });
+  saveMine(rec); window._sending = false;
+  screen = 'done'; render();
+}
+
+function renderDone(){
+  $app.innerHTML = `
+    <header><div class="brand">部活動アンケート</div><div class="prog"><i style="width:100%"></i></div></header>
+    <main class="done">
+      <div class="big">✓</div>
+      <h1>ご協力ありがとうございました</h1>
+      <p class="muted">ほかの家庭がどう答えたか、見てみましょう。<br>あなたの回答には「あなた」の印がつきます。</p>
+    </main>
+    <footer>
+      <button class="btn ghost" onclick="go('home')">はじめに戻る</button>
+      <button class="btn" onclick="go('results')">みんなの結果を見る</button>
+    </footer>`;
+}
+
+function renderResults(){
+  const pool = all(), n = pool.length;
+  let cards = '';
+  if (!n) {
+    cards = `<div class="rcard"><p class="muted">${mode==='loading'?'読み込み中です…':'まだ回答がありません。最初の回答をどうぞ。'}</p></div>`;
+  } else {
+    let lastKid = null;
+    for (const q of QUESTIONS) {
+      if (q.type === 'text') continue;
+      if (lastKid !== !!q.kid) { cards += `<div class="sec">${q.kid ? 'お子さんと一緒に答えた回答' : '保護者の回答'}</div>`; lastKid = !!q.kid; }
+      const qp = q.cond ? pool.filter(r => q.cond(r.a || {})) : pool, qn = qp.length;
+      if (!qn) continue;
+      let rows = q.opts.map(o => ({ o, c: qp.filter(r => arr(r.a?.[q.id]).includes(o)).length }));
+      if (q.rank) rows = rows.slice().sort((a,b) => b.c - a.c);
+      const maxC = Math.max(...rows.map(r => r.c));
+      const mine = myAnswers ? arr(myAnswers[q.id]) : [];
+      cards += `<div class="rcard"><h3>${esc(q.rt || q.t)}</h3>${q.rt?`<div class="muted" style="margin:-4px 0 6px">${esc(q.t)}</div>`:''}` + rows.map((r,i) => {
+        const pct = Math.round(r.c / qn * 100);
+        return `<div class="row ${r.c && r.c===maxC ? 'top':''}">
+          <div class="lb"><span>${q.rank?`<span class="rank">${i+1}</span>`:''}${esc(r.o)}${mine.includes(r.o)?'<span class="you">あなた</span>':''}</span><span>${pct}%（${r.c}）</span></div>
+          <div class="track"><i style="width:${pct}%"></i></div></div>`;
+      }).join('') + (q.max||q.type==='multi' ? `<div class="muted" style="margin-top:6px">複数回答のため、合計は100%を超えます</div>` : '') + `</div>`;
+    }
+  }
+  $app.innerHTML = `
+    <header><div class="brand">部活動アンケート ・ みんなの結果</div></header>
+    <main>
+      <div class="muted">回答数：${n}件</div>
+      ${modeBanner()}
+      ${cards}
+    </main>
+    <footer>
+      <button class="btn ghost" onclick="go('home')">はじめに戻る</button>
+      <button class="btn" onclick="start()">${myAnswers ? '回答を直す' : '答える'}</button>
+    </footer>`;
+}
+
+render();
+
+if (HAS_API) {
+  let timer = setTimeout(() => { loadNote = '結果の読み込みに時間がかかっています。'; if (screen !== 'q') render(); }, 10000);
+  api('GET').then(list => { clearTimeout(timer); responses = list; mode = 'shared'; loadNote = ''; if (screen !== 'q') render(); })
+    .catch(() => { clearTimeout(timer); mode = 'shared'; loadNote = '結果を読み込めませんでした。'; if (screen !== 'q') render(); });
+  // 結果画面を開くたびに最新化
+  const _go = go; go = function(s){ if (s === 'results') api('GET').then(list => { responses = list; if (screen === 'results') render(); }).catch(() => {}); _go(s); };
+} else {
+  mode = 'local';
+  if (myAnswers) localResponses.push({ a: myAnswers, mine: true });
+  render();
+}
+</script>
+</body>
+</html>
